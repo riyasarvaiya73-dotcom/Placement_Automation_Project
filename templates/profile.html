@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlacementHub | My Profile</title>
+
+    <style>
+        
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #1e293b;
+}
+
+/* Main Layout */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: #172554;
+    color: white;
+    padding: 25px 18px;
+    min-height: 100vh;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 22px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+    color: white;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
+
+.topbar {
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 26px;
+}
+
+.page-subtitle {
+    color: #64748b;
+    margin-top: 7px;
+}
+
+/* Profile Container */
+.container {
+    max-width: 850px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Profile Card */
+.profile-card {
+    background: white;
+    padding: 32px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.profile-heading {
+    margin-bottom: 28px;
+}
+
+.profile-heading h1 {
+    color: #172554;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.profile-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Form */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.form-group {
+    margin-bottom: 5px;
+}
+
+.form-group label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #2563eb;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* Form Buttons */
+.form-actions {
+    margin-top: 28px;
+    display: flex;
+    gap: 12px;
+}
+
+button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.save-btn:hover {
+    background: #1d4ed8;
+}
+
+.reset-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* Messages */
+#profile-message {
+    display: none;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        margin: 3px;
+        padding: 10px;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .container {
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .profile-card {
+        padding: 22px;
+    }
+
+    .topbar h1 {
+        font-size: 23px;
+    }
+}
+
+    </style>
+</head>
+
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h2>PlacementHub</h2>
+
+            <a href="/student/dashboard">🏠 Dashboard</a>
+
+            <a href="/student/profile" class="active">👤 My Profile</a>
+
+            <a href="/student/applications">📊 My Applications</a>
+
+            <a href="/student/dashboard#notifications">🔔 Notifications</a>
+
+            <a href="/student/dashboard#placement-drives">💼 Placement Drives</a>
+
+            <a href="/logout">🚪 Logout</a>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <div class="topbar">
+                <div>
+                    <h1>My Profile</h1>
+                    <p class="page-subtitle">
+                        View and manage your student information.
+                    </p>
+                </div>
+            </div>
+
+            <div class="container">
+
+                <div class="profile-card">
+
+                    <div class="profile-heading">
+                        <h1>My Profile</h1>
+                        <p>View and manage your student information.</p>
+                    </div>
+
+                    <div id="profile-message"></div>
+
+                    <form id="profile-form">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cgpa">CGPA</label>
+                                <input type="number" id="cgpa"
+                                       min="0" max="10" step="0.01" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="active_backlogs">Active Backlogs</label>
+                                <input type="number" id="active_backlogs"
+                                       min="0" step="1" required>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="skills">Technical Skills</label>
+                                <input type="text" id="skills" required
+                                       placeholder="Python, SQL, Java">
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="save-btn">
+                                Save Changes
+                            </button>
+
+                            <button type="button" id="reset-button" class="reset-btn">
+                                Reset
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+<script id="profile-data" type="application/json">
+    {{ student_id | tojson }}
+</script>
+
+<script>
+    // Get logged-in student's ID
+    const studentId = JSON.parse(
+        document.getElementById("profile-data").textContent
+    );
+
+    const profileForm = document.getElementById("profile-form");
+    const messageBox = document.getElementById("profile-message");
+
+    // Display messages
+    function showMessage(message, isError = false) {
+        messageBox.style.display = "block";
+        messageBox.textContent = message;
+        messageBox.style.background = isError ? "#fee2e2" : "#dcfce7";
+        messageBox.style.color = isError ? "#991b1b" : "#166534";
+    }
+
+    // Load existing student profile
+    async function loadProfile() {
+        try {
+            const response = await fetch(
+                `/student/students/${studentId}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to load profile");
+            }
+
+            const student = await response.json();
+
+            document.getElementById("name").value = student.name;
+            document.getElementById("email").value = student.email;
+            document.getElementById("cgpa").value = student.cgpa;
+            document.getElementById("active_backlogs").value =
+                student.active_backlogs;
+            document.getElementById("skills").value = student.skills;
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    // Update student profile
+    profileForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const updatedData = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            cgpa: parseFloat(document.getElementById("cgpa").value),
+            active_backlogs: parseInt(
+                document.getElementById("active_backlogs").value
+            ),
+            skills: document.getElementById("skills").value
+        };
+
+        try {
+            const response = await fetch(
+                `/student/students/${studentId}`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(updatedData)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.detail || "Profile update failed"
+                );
+            }
+
+            showMessage("Profile updated successfully!");
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    });
+
+    // Reset form to original database values
+    document.getElementById("reset-button").addEventListener(
+        "click",
+        function() {
+            loadProfile();
+            messageBox.style.display = "none";
+        }
+    );
+
+    // Load profile when page opens
+    loadProfile();
+</script>
+
+</body>
+</html>

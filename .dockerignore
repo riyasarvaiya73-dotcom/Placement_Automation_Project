@@ -1,0 +1,42 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local databases
+*.db
+*.sqlite3
+
+# IDE settings
+.vscode/
+
+# Logs
+*.log
+
+# Git files
+.git/
+.gitignore
+
+# Temporary files
+*.tmp
+
+# Development test files
+TEST_*.py
+sample_notice.*
+scanned_notice.pdf
+kenex_ai_placement_notice.pdf
+extra.py
+
+# Temporary Docker data transfer
+jobs_export.json
+
+
+*.bak

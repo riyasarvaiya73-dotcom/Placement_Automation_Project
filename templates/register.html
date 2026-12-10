@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlacementHub | Student Registration</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #172554, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 15px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .brand-icon {
+            width: 55px;
+            height: 55px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            margin: 0 auto 12px;
+        }
+
+        .brand h1 {
+            color: #172554;
+            font-size: 26px;
+            margin-bottom: 7px;
+        }
+
+        .brand p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .register-heading {
+            margin-bottom: 22px;
+        }
+
+        .register-heading h2 {
+            color: #1e293b;
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .register-heading p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #2563eb;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        #toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .helper-text {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .register-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .register-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            padding: 11px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 17px;
+        }
+
+        .success {
+            display: block;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .error {
+            display: block;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .login-link a {
+            color: #2563eb;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 27px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+            <h1>PlacementHub</h1>
+            <p>Start Your Placement Journey</p>
+        </div>
+
+        <div class="register-heading">
+            <h2>Create Student Account</h2>
+            <p>Enter your details to register.</p>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <form id="register-form">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" required
+                       placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required
+                       placeholder="Enter your email">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password" id="password"
+                           minlength="8" required
+                           placeholder="Create a password">
+                    <button type="button" id="toggle-password">
+                        Show
+                    </button>
+                </div>
+
+                <p class="helper-text">Minimum 8 characters.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="cgpa">CGPA</label>
+                <input type="number" id="cgpa"
+                       min="0" max="10" step="0.01"
+                       required placeholder="Enter CGPA (0–10)">
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Technical Skills</label>
+                <input type="text" id="skills" required
+                       placeholder="Python, SQL, Java, HTML">
+                <p class="helper-text">Separate skills using commas.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="active_backlogs">Active Backlogs</label>
+                <input type="number" id="active_backlogs"
+                       min="0" step="1" value="0" required>
+            </div>
+
+            <button type="submit" class="register-btn"
+                    id="register-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="/login">Login here</a>
+        </div>
+
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const toggleButton = document.getElementById("toggle-password");
+
+        toggleButton.addEventListener("click", function() {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                toggleButton.textContent = "Hide";
+            } else {
+                passwordInput.type = "password";
+                toggleButton.textContent = "Show";
+            }
+        });
+
+        document.getElementById("register-form").addEventListener(
+            "submit", async function(event) {
+
+                event.preventDefault();
+
+                const messageBox = document.getElementById("message");
+                const registerButton = document.getElementById("register-btn");
+
+                messageBox.className = "message";
+                messageBox.textContent = "";
+
+                const cgpa = Number(document.getElementById("cgpa").value);
+                const backlogs = Number(document.getElementById("active_backlogs").value);
+
+                if (!Number.isInteger(backlogs) || backlogs < 0) {
+                    messageBox.textContent = "Enter a valid non-negative whole number of backlogs.";
+                    messageBox.className = "message error";
+                    return;
+                }
+
+                const studentData = {
+                    name: document.getElementById("name").value.trim(),
+                    email: document.getElementById("email").value.trim(),
+                    password: passwordInput.value,
+                    cgpa: cgpa,
+                    skills: document.getElementById("skills").value.trim(),
+                    active_backlogs: backlogs
+                };
+
+                registerButton.disabled = true;
+                registerButton.textContent = "Creating Account...";
+
+                try {
+                    const response = await fetch("/student/students", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(studentData)
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            typeof data.detail === "string"
+                                ? data.detail
+                                : "Please check your registration details."
+                        );
+                    }
+
+                    messageBox.textContent =
+                        "Registration successful! Redirecting to login...";
+
+                    messageBox.className = "message success";
+
+                    document.getElementById("register-form").reset();
+
+                    setTimeout(function() {
+                        window.location.href = "/login";
+                    }, 1500);
+
+                } catch (error) {
+                    messageBox.textContent = error.message;
+                    messageBox.className = "message error";
+
+                } finally {
+                    registerButton.disabled = false;
+                    registerButton.textContent = "Create Account";
+                }
+            }
+        );
+    </script>
+
+</body>
+</html>

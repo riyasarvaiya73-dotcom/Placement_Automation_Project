@@ -1,0 +1,900 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin - Job Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f7fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+       
+
+.page-header h1 {
+    color: #ffffff;
+    margin: 0 0 8px;
+}
+
+.page-header p {
+    color: #cbd5e1;
+    margin: 0;
+}
+
+.back-btn {
+    background: #172554;
+    color: white;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+}
+
+        h1 {
+            color: #172554;
+        }
+
+        .section {
+            background: #ffffff;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            margin: 3px;
+        }
+
+        .add-btn {
+            background: #16a34a;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+        }
+
+        .status-btn {
+            background: #dc2626;
+        }
+
+        .activate-btn {
+            background: #16a34a;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #172554;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .delete-btn:hover {
+            background-color: #b02a37;
+        }
+
+        .job-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .job-filters input,
+        .job-filters select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .job-filters input {
+            flex: 2;
+        }
+
+        .job-filters select {
+            flex: 1;
+        }
+
+        @media(max-width: 650px) {
+            .job-filters {
+                flex-direction: column;
+            }
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .pagination-container button {
+            background: #2563eb;
+        }
+
+        .pagination-container button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .pagination-container span {
+            font-weight: bold;
+        }
+
+        .active-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .inactive-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .job-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card h3 {
+            color: #475569;
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .stat-card p {
+            color: #1d4ed8;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+       .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-bottom: 25px;
+            padding: 20px 30px;
+
+            background-color: #172554;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="page-header">
+    <div>
+        <h1>Job Management</h1>
+        <p>Manage placement opportunities for students.</p>
+    </div>
+
+    <a href="/admin/dashboard-page" class="back-btn">
+    ← Back to Dashboard
+</a>
+</div>
+    <div id="message"></div>
+
+    <div class="section">
+
+        <h2>Add New Job</h2>
+
+        <form id="jobForm">
+
+            <div class="form-grid">
+
+                <input name="company" placeholder="Company Name" required>
+
+                <input name="role" placeholder="Job Role" required>
+
+                <input name="package" placeholder="Package" required>
+
+                <input name="location" placeholder="Location" required>
+
+                <input name="skills" placeholder="Required Skills" required>
+
+                <input name="eligibility" placeholder="Eligibility" required>
+
+                <input name="required_cgpa"
+                    type="number" step="0.01"
+                    min="0" max="10"
+                    placeholder="Required CGPA" required>
+
+                <input name="max_active_backlogs"
+                    type="number" min="0"
+                    placeholder="Maximum Active Backlogs">
+
+            </div>
+
+            <br>
+
+            <button type="submit" class="add-btn">
+                Add Job
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="section">
+
+        <h2>All Placement Jobs</h2>
+
+        <div class="job-stats">
+
+            <div class="stat-card">
+                <h3>Total Jobs</h3>
+                <p id="totalJobs">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Jobs</h3>
+                <p id="activeJobs">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Inactive Jobs</h3>
+                <p id="inactiveJobs">0</p>
+            </div>
+
+        </div>
+
+        <div class="job-filters">
+
+            <input
+                type="text"
+                id="jobSearch"
+                placeholder="Search by company or job role..."
+            >
+
+            <select id="jobStatusFilter">
+                <option value="all">All Jobs</option>
+                <option value="active">Active Jobs</option>
+                <option value="inactive">Inactive Jobs</option>
+            </select>
+
+        </div>
+
+        <div class="table-container">
+
+            
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Company</th>
+                        <th>Role</th>
+                        <th>Package</th>
+                        <th>Location</th>
+                        <th>CGPA</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="jobTable">
+
+                    <tr>
+                        <td colspan="8">Loading jobs...</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <div class="pagination-container">
+
+                <button id="jobPrev"
+                    onclick="changeJobPage(-1)" disabled>
+                    Previous
+                </button>
+
+                <span id="jobPageInfo">Page 1</span>
+
+                <button id="jobNext"
+                    onclick="changeJobPage(1)" disabled>
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ----------------------------------
+// LOAD ALL JOBS
+// ----------------------------------
+// Job Management Variables
+
+let allJobs = [];
+
+let jobCurrentPage = 1;
+
+let totalJobs = 0;
+let totalPages = 1;
+
+const jobsPerPage = 5;
+
+async function loadJobs() {
+
+    const searchValue = document.getElementById(
+        "jobSearch"
+    ).value.trim();
+
+    const statusValue = document.getElementById(
+        "jobStatusFilter"
+    ).value;
+
+    const skip = (jobCurrentPage - 1) * jobsPerPage;
+
+    const url = `/admin/jobs?skip=${skip}&limit=${jobsPerPage}&search=${encodeURIComponent(searchValue)}&status=${statusValue}`;
+
+    const response = await fetch(url);
+
+    const data = await response.json();
+
+    const table = document.getElementById("jobTable");
+
+    if (!response.ok) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="8">Unable to load jobs</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    // Store current page jobs
+    allJobs = data.jobs;
+
+    // Store total filtered jobs
+    totalJobs = data.total_jobs;
+
+    // Update global statistics
+    document.getElementById("totalJobs").textContent =
+        data.total_all_jobs;
+
+    document.getElementById("activeJobs").textContent =
+        data.active_jobs;
+
+    document.getElementById("inactiveJobs").textContent =
+        data.inactive_jobs;
+
+    // Calculate total pages
+    totalPages = Math.max(
+        1,
+        Math.ceil(totalJobs / jobsPerPage)
+    );
+
+    // Display jobs
+    renderJobs();
+
+}
+
+// ----------------------------------
+// UPDATE JOB STATISTICS
+// ----------------------------------
+
+function updateJobStats() {
+
+    const total = allJobs.length;
+
+    const active = allJobs.filter(
+        job => job.is_active
+    ).length;
+
+    const inactive = allJobs.filter(
+        job => !job.is_active
+    ).length;
+
+    document.getElementById("totalJobs").textContent =
+        total;
+
+    document.getElementById("activeJobs").textContent =
+        active;
+
+    document.getElementById("inactiveJobs").textContent =
+        inactive;
+
+}
+
+// ----------------------------------
+// SEARCH AND FILTER JOBS
+// ----------------------------------
+
+function filterJobs() {
+
+    // Reset to first page when search/filter changes
+    jobCurrentPage = 1;
+
+    // Fetch filtered jobs from FastAPI
+    loadJobs();
+
+}
+
+// ----------------------------------
+// DISPLAY JOBS WITH PAGINATION
+// ----------------------------------
+
+function renderJobs() {
+
+    const table = document.getElementById("jobTable");
+
+    table.replaceChildren();
+
+    // Calculate pagination
+    const jobsToDisplay = allJobs;
+
+    // Display message if no jobs found
+    if (jobsToDisplay.length === 0) {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td colspan="8">No jobs found.</td>
+        `;
+
+        table.appendChild(row);
+
+    }
+
+    // Display current page jobs
+    jobsToDisplay.forEach(job => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${job.id}</td>
+            <td>${job.company}</td>
+            <td>${job.role}</td>
+            <td>${job.package}</td>
+            <td>${job.location}</td>
+            <td>${job.required_cgpa}</td>
+            <td>
+                <span class="${job.is_active ? 'active-badge' : 'inactive-badge'}">
+                    ${job.is_active ? "Active" : "Inactive"}
+                </span>
+            </td>
+            <td>
+                <button class="edit-btn"
+                    onclick="editJob(${job.id})">
+                    Edit
+                </button>
+
+                <button
+                    class="${job.is_active ? 'status-btn' : 'activate-btn'}"
+                    onclick="updateJobStatus(${job.id}, ${!job.is_active})">
+                    ${job.is_active ? 'Deactivate' : 'Activate'}
+                </button>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteJob(${job.id})">
+                    Delete
+                </button>
+            </td>
+        `;
+
+        table.appendChild(row);
+
+    });
+
+    // Update pagination information
+    // Update pagination information
+    document.getElementById("jobPageInfo").textContent =
+        `Page ${jobCurrentPage} of ${totalPages}`;
+
+    document.getElementById("jobPrev").disabled =
+        jobCurrentPage === 1;
+
+    document.getElementById("jobNext").disabled =
+        jobCurrentPage >= totalPages;
+
+}
+
+// ----------------------------------
+// CHANGE JOB PAGE
+// ----------------------------------
+
+function changeJobPage(direction) {
+
+    jobCurrentPage += direction;
+
+    jobCurrentPage = Math.max(
+        1,
+        Math.min(jobCurrentPage, totalPages)
+    );
+
+    // Fetch the selected page from FastAPI
+    loadJobs();
+
+}
+// ----------------------------------
+// ADD NEW JOB
+// ----------------------------------
+
+document.getElementById("jobForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const formData = new FormData(this);
+
+        const jobData = {
+            company: formData.get("company"),
+            role: formData.get("role"),
+            package: formData.get("package"),
+            location: formData.get("location"),
+            skills: formData.get("skills"),
+            eligibility: formData.get("eligibility"),
+            required_cgpa: parseFloat(
+                formData.get("required_cgpa")
+            ),
+            max_active_backlogs:
+                formData.get("max_active_backlogs") === ""
+                ? null
+                : parseInt(formData.get("max_active_backlogs"))
+        };
+
+        const response = await fetch("/admin/jobs", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(jobData)
+
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+
+            document.getElementById("message").textContent =
+                result.message;
+
+            this.reset();
+
+            loadJobs();
+
+        } else {
+
+            document.getElementById("message").textContent =
+                result.detail || "Unable to create job";
+
+        }
+
+    }
+);
+
+
+
+// ----------------------------------
+// EDIT JOB
+// ----------------------------------
+
+async function editJob(jobId) {
+
+    
+
+    const job = allJobs.find(item => item.id === jobId);
+
+    if (!job) {
+        alert("Job not found");
+        return;
+    }
+
+    const company = prompt("Company Name:", job.company);
+    if (company === null) return;
+
+    const role = prompt("Job Role:", job.role);
+    if (role === null) return;
+
+    const packageValue = prompt("Package:", job.package);
+    if (packageValue === null) return;
+
+    const location = prompt("Location:", job.location);
+    if (location === null) return;
+
+    const skills = prompt("Skills:", job.skills);
+    if (skills === null) return;
+
+    const eligibility = prompt("Eligibility:", job.eligibility);
+    if (eligibility === null) return;
+
+    const cgpa = prompt("Required CGPA:", job.required_cgpa);
+    if (cgpa === null) return;
+
+    const backlogs = prompt(
+        "Maximum Active Backlogs:",
+        job.max_active_backlogs ?? ""
+    );
+    if (backlogs === null) return;
+
+    const updatedData = {
+        company: company,
+        role: role,
+        package: packageValue,
+        location: location,
+        skills: skills,
+        eligibility: eligibility,
+        required_cgpa: parseFloat(cgpa),
+        max_active_backlogs:
+            backlogs.trim() === "" ? null : parseInt(backlogs)
+    };
+
+    if (
+        !company.trim() ||
+        !role.trim() ||
+        !packageValue.trim() ||
+        !location.trim() ||
+        !skills.trim() ||
+        !eligibility.trim() ||
+        !Number.isFinite(updatedData.required_cgpa) ||
+        updatedData.required_cgpa < 0 ||
+        updatedData.required_cgpa > 10 ||
+        (
+            updatedData.max_active_backlogs !== null &&
+            (
+                !Number.isInteger(updatedData.max_active_backlogs) ||
+                updatedData.max_active_backlogs < 0
+            )
+        )
+    ) {
+        alert("Please enter valid job details.");
+        return;
+    }
+
+    const updateResponse = await fetch(
+        `/admin/jobs/${jobId}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedData)
+        }
+    );
+
+    const result = await updateResponse.json();
+
+    const message = document.getElementById("message");
+
+    if (updateResponse.ok) {
+
+        message.textContent = result.message;
+        message.style.color = "green";
+
+        loadJobs();
+
+    } else {
+
+        message.textContent =
+            result.detail || "Unable to update job";
+
+        message.style.color = "red";
+
+    }
+}
+
+// UPDATE JOB STATUS
+
+async function updateJobStatus(jobId, status) {
+
+    const action = status ? "activate" : "deactivate";
+
+    const confirmAction = confirm(
+        `Are you sure you want to ${action} this job?`
+    );
+
+    if (!confirmAction) {
+        return;
+    }
+
+    const response = await fetch(
+        `/admin/jobs/${jobId}/status`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                is_active: status
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (response.ok) {
+        alert(result.message);
+        loadJobs();
+    } else {
+        alert(result.detail || "Unable to update job status");
+    }
+}
+
+// DELETE JOB
+
+async function deleteJob(jobId) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this job?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    const response = await fetch(
+        `/admin/jobs/${jobId}`,
+        {
+            method: "DELETE"
+        }
+    );
+
+    const result = await response.json();
+
+    if (response.ok) {
+
+    alert(result.message);
+
+    const remainingJobs = totalJobs - 1;
+
+    const newTotalPages = Math.max(
+        1,
+        Math.ceil(remainingJobs / jobsPerPage)
+    );
+
+    if (jobCurrentPage > newTotalPages) {
+        jobCurrentPage = newTotalPages;
+    }
+
+    loadJobs();
+
+}else {
+
+        alert(result.detail || "Unable to delete job");
+
+    }
+}
+// Load jobs when page opens
+loadJobs();
+
+// Search and status filter events
+
+document.getElementById("jobSearch").addEventListener(
+    "input",
+    filterJobs
+);
+
+document.getElementById("jobStatusFilter").addEventListener(
+    "change",
+    filterJobs
+);
+
+</script>
+</body>
+</html>

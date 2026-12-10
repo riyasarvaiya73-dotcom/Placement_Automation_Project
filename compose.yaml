@@ -1,0 +1,20 @@
+services:
+  placement-app:
+    build: .
+    container_name: placement-app
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - path: .env
+        required: false
+
+    environment:
+      DATABASE_URL: sqlite:////app/data/placement.db
+
+    volumes:
+      - placement-data:/app/data
+
+volumes:
+  placement-data:

@@ -1,0 +1,1503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - Placement Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+        
+
+        /* ==============================
+           SIDEBAR
+        ============================== */
+
+        .admin-sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #172554;
+            color: white;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            border-right: 1px solid #334155;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: bold;
+            padding: 10px 10px 20px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-nav a,
+        .sidebar-bottom a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: background 0.2s ease;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-bottom a:hover {
+            background: #334155;
+            color: white;
+        }
+
+        /* ==============================
+           HEADER AND MAIN CONTENT
+        ============================== */
+
+        .header {
+            min-height: 76px;
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            background: #172554;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .header-user {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .container {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px;
+        }
+
+        .page-heading {
+            margin: 0 0 8px;
+            font-size: 27px;
+            color: #1e293b;
+        }
+
+        .welcome-text {
+            color: #64748b;
+            margin: 0 0 25px;
+        }
+
+        /* ==============================
+           SUMMARY STATISTICS
+        ============================== */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            min-width: 0;
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 0 14px;
+            line-height: 1.4;
+        }
+
+        .stat-card p {
+            color: #1e293b;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* ==============================
+           SECTIONS
+        ============================== */
+
+        .section {
+            min-width: 0;
+            background: white;
+            padding: 22px;
+            margin-top: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .section h2 {
+            margin: 0 0 20px;
+            color: #1e293b;
+            font-size: 19px;
+        }
+
+        /* ==============================
+           CHARTS
+        ============================== */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .charts-grid .section {
+            margin-top: 0;
+            min-width: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chart-container canvas {
+            max-width: 100% !important;
+            max-height: 280px !important;
+        }
+
+        /* ==============================
+           TABLES
+        ============================== */
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-responsive table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #334155;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: #64748b;
+            padding: 22px;
+        }
+
+        /* ==============================
+           PAGINATION
+        ============================== */
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        .pagination-container button {
+            background: #2563eb;
+            color: white;
+            padding: 10px 17px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .pagination-container button:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .pagination-container button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .pagination-container span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* ==============================
+           BUTTONS
+        ============================== */
+
+        button {
+            font-family: inherit;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        /* ==============================
+           STUDENT PERFORMANCE CARDS
+        ============================== */
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        /* ==============================
+           TABLET RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 1100px) {
+            .charts-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .charts-grid .section:last-child {
+                grid-column: 1 / -1;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* ==============================
+           MOBILE RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 700px) {
+            .admin-sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                min-height: auto;
+                padding: 15px;
+                overflow: visible;
+            }
+
+            .sidebar-brand {
+                margin-bottom: 12px;
+                padding: 8px 5px 15px;
+            }
+
+            .sidebar-nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+            }
+
+            .sidebar-nav a,
+            .sidebar-bottom a {
+                padding: 11px 10px;
+                font-size: 13px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 12px;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .header {
+                margin-left: 0;
+                width: 100%;
+                min-height: 65px;
+                padding: 15px 20px;
+            }
+
+            .header h2 {
+                font-size: 18px;
+            }
+
+            .header-user {
+                font-size: 12px;
+            }
+
+            .container {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 15px;
+            }
+
+            .page-heading {
+                font-size: 23px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid .section:last-child {
+                grid-column: auto;
+            }
+
+            .performance-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats-grid,
+            .performance-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            .section {
+                padding: 16px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .pagination-container {
+                gap: 10px;
+            }
+
+            .pagination-container button {
+                padding: 9px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==============================
+         ADMIN SIDEBAR
+    ============================== -->
+
+    <aside class="admin-sidebar">
+
+        <div class="sidebar-brand">
+            🎓 Placement Portal
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="/admin/dashboard-page" class="active">
+                📊 Dashboard
+            </a>
+
+            <a href="/admin/jobs-page">
+                💼 Manage Jobs
+            </a>
+
+            <a href="/admin/students-page">
+                👥 Manage Students
+            </a>
+
+            <a href="/admin/applications-page">
+                📄 Applications
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="/admin/automation-page">
+                ⚙️ Automation Management
+            </a>
+
+            <a href="#" onclick="logoutAdmin(); return false;">
+                🚪 Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- ==============================
+         HEADER
+    ============================== -->
+
+    <header class="header">
+
+        <h2>Admin Dashboard</h2>
+
+        <span class="header-user">
+            Welcome, {{ admin.name }}
+        </span>
+
+    </header>
+
+    <!-- ==============================
+         MAIN DASHBOARD
+    ============================== -->
+
+    <main class="container">
+
+        <h1 class="page-heading">Dashboard Overview</h1>
+
+        <p class="welcome-text">
+            Monitor placement activities, applications and student performance.
+        </p>
+
+        <!-- SUMMARY STATISTICS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <p id="total-students">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Jobs</h3>
+                <p id="total-jobs">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Jobs</h3>
+                <p id="active-jobs">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Applications</h3>
+                <p id="total-applications">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Shortlisted Applications</h3>
+                <p id="shortlisted-applications">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected Applications</h3>
+                <p id="rejected-applications">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Applied Applications</h3>
+                <p id="applied-applications">0</p>
+            </div>
+
+        </div>
+
+        <!-- CHARTS -->
+
+        <div class="charts-grid">
+
+            <div class="section">
+                <h2>Application Status Distribution</h2>
+
+                <div class="chart-container">
+                    <canvas id="applicationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Date-wise Application Trends</h2>
+
+                <div class="chart-container">
+                    <canvas id="dateWiseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Monthly Application Analytics</h2>
+
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COMPANY PERFORMANCE -->
+
+        <div class="section">
+
+            <h2>Company Performance</h2>
+
+            <div class="table-responsive">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Total Applications</th>
+                            <th>Shortlisted</th>
+                            <th>Rejected</th>
+                            <th>Shortlisting %</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="company-performance-body">
+                        <tr>
+                            <td colspan="5" class="empty-row">
+                                Loading company data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="pagination-container">
+
+                <button
+                    id="companyPrev"
+                    onclick="changeCompanyPage(-1)"
+                    disabled
+                >
+                    Previous
+                </button>
+
+                <span id="companyPageInfo">Page 1 of 1</span>
+
+                <button
+                    id="companyNext"
+                    onclick="changeCompanyPage(1)"
+                    disabled
+                >
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- JOB ANALYTICS -->
+
+        <div class="section">
+
+            <h2>Job Analytics</h2>
+
+            <div class="table-responsive">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Total Applications</th>
+                            <th>Shortlisted</th>
+                            <th>Rejected</th>
+                            <th>Shortlisting %</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="job-analytics-body">
+                        <tr>
+                            <td colspan="7" class="empty-row">
+                                Loading job data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="pagination-container">
+
+                <button
+                    id="jobPrev"
+                    onclick="changeJobPage(-1)"
+                    disabled
+                >
+                    Previous
+                </button>
+
+                <span id="jobPageInfo">Page 1 of 1</span>
+
+                <button
+                    id="jobNext"
+                    onclick="changeJobPage(1)"
+                    disabled
+                >
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- STUDENT ELIGIBILITY -->
+
+        <div class="section">
+
+            <h2>Student Eligibility</h2>
+
+            <div class="table-responsive">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>CGPA</th>
+                            <th>Active Backlogs</th>
+                            <th>Eligible Jobs</th>
+                            <th>Not Eligible Jobs</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="student-eligibility-body">
+                        <tr>
+                            <td colspan="5" class="empty-row">
+                                Loading student eligibility data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="pagination-container">
+
+                <button
+                    id="studentPrev"
+                    onclick="changeStudentPage(-1)"
+                    disabled
+                >
+                    Previous
+                </button>
+
+                <span id="studentPageInfo">Page 1 of 1</span>
+
+                <button
+                    id="studentNext"
+                    onclick="changeStudentPage(1)"
+                    disabled
+                >
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- STUDENT APPLICATION PERFORMANCE -->
+
+        <div class="section">
+
+            <h2>Student Application Performance</h2>
+
+            <div class="performance-grid">
+
+                <div class="stat-card">
+                    <h3>Students Applied</h3>
+                    <p id="students-applied">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Students Shortlisted</h3>
+                    <p id="students-shortlisted">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Students Rejected</h3>
+                    <p id="students-rejected">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Students Not Applied</h3>
+                    <p id="students-not-applied">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Student Success Rate</h3>
+                    <p id="student-success-rate">0%</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- CHART.JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // ==========================================
+        // PAGINATION DATA
+        // ==========================================
+
+        let allCompanies = [];
+        let companyCurrentPage = 1;
+        const companyRowsPerPage = 5;
+
+        let allJobs = [];
+        let jobCurrentPage = 1;
+        const jobRowsPerPage = 5;
+
+        let allEligibilityStudents = [];
+        let studentCurrentPage = 1;
+        const studentRowsPerPage = 5;
+
+
+        // ==========================================
+        // COMMON EMPTY TABLE MESSAGE
+        // ==========================================
+
+        function showEmptyMessage(tableBodyId, columnCount, message) {
+
+            const tbody = document.getElementById(tableBodyId);
+
+            tbody.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = columnCount;
+            cell.className = "empty-row";
+            cell.textContent = message;
+
+            row.appendChild(cell);
+            tbody.appendChild(row);
+        }
+
+
+        // ==========================================
+        // COMPANY PERFORMANCE PAGINATION
+        // ==========================================
+
+        function renderCompanyPage() {
+
+            const companyBody = document.getElementById(
+                "company-performance-body"
+            );
+
+            companyBody.replaceChildren();
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(allCompanies.length / companyRowsPerPage)
+            );
+
+            if (allCompanies.length === 0) {
+
+                showEmptyMessage(
+                    "company-performance-body",
+                    5,
+                    "No company performance data available."
+                );
+
+            } else {
+
+                const startIndex =
+                    (companyCurrentPage - 1) * companyRowsPerPage;
+
+                const companiesToDisplay = allCompanies.slice(
+                    startIndex,
+                    startIndex + companyRowsPerPage
+                );
+
+                companiesToDisplay.forEach(company => {
+
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        company.company ?? "N/A",
+                        company.total_applications ?? 0,
+                        company.shortlisted ?? 0,
+                        company.rejected ?? 0,
+                        `${company.shortlisting_percentage ?? 0}%`
+                    ];
+
+                    values.forEach(value => {
+
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+
+                    });
+
+                    companyBody.appendChild(row);
+
+                });
+
+            }
+
+            document.getElementById("companyPageInfo").textContent =
+                `Page ${companyCurrentPage} of ${totalPages}`;
+
+            document.getElementById("companyPrev").disabled =
+                companyCurrentPage <= 1;
+
+            document.getElementById("companyNext").disabled =
+                companyCurrentPage >= totalPages;
+        }
+
+
+        function changeCompanyPage(direction) {
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(allCompanies.length / companyRowsPerPage)
+            );
+
+            companyCurrentPage = Math.max(
+                1,
+                Math.min(companyCurrentPage + direction, totalPages)
+            );
+
+            renderCompanyPage();
+        }
+
+
+        // ==========================================
+        // JOB ANALYTICS PAGINATION
+        // ==========================================
+
+        function renderJobPage() {
+
+            const jobBody = document.getElementById(
+                "job-analytics-body"
+            );
+
+            jobBody.replaceChildren();
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(allJobs.length / jobRowsPerPage)
+            );
+
+            if (allJobs.length === 0) {
+
+                showEmptyMessage(
+                    "job-analytics-body",
+                    7,
+                    "No job analytics data available."
+                );
+
+            } else {
+
+                const startIndex =
+                    (jobCurrentPage - 1) * jobRowsPerPage;
+
+                const jobsToDisplay = allJobs.slice(
+                    startIndex,
+                    startIndex + jobRowsPerPage
+                );
+
+                jobsToDisplay.forEach(job => {
+
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        job.job_id ?? "N/A",
+                        job.company ?? "N/A",
+                        job.role ?? "N/A",
+                        job.total_applications ?? 0,
+                        job.shortlisted ?? 0,
+                        job.rejected ?? 0,
+                        `${job.shortlisted_percentage ?? 0}%`
+                    ];
+
+                    values.forEach(value => {
+
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+
+                    });
+
+                    jobBody.appendChild(row);
+
+                });
+
+            }
+
+            document.getElementById("jobPageInfo").textContent =
+                `Page ${jobCurrentPage} of ${totalPages}`;
+
+            document.getElementById("jobPrev").disabled =
+                jobCurrentPage <= 1;
+
+            document.getElementById("jobNext").disabled =
+                jobCurrentPage >= totalPages;
+        }
+
+
+        function changeJobPage(direction) {
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(allJobs.length / jobRowsPerPage)
+            );
+
+            jobCurrentPage = Math.max(
+                1,
+                Math.min(jobCurrentPage + direction, totalPages)
+            );
+
+            renderJobPage();
+        }
+
+
+        // ==========================================
+        // STUDENT ELIGIBILITY PAGINATION
+        // ==========================================
+
+        function renderStudentPage() {
+
+            const studentBody = document.getElementById(
+                "student-eligibility-body"
+            );
+
+            studentBody.replaceChildren();
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(
+                    allEligibilityStudents.length / studentRowsPerPage
+                )
+            );
+
+            if (allEligibilityStudents.length === 0) {
+
+                showEmptyMessage(
+                    "student-eligibility-body",
+                    5,
+                    "No student eligibility data available."
+                );
+
+            } else {
+
+                const startIndex =
+                    (studentCurrentPage - 1) * studentRowsPerPage;
+
+                const studentsToDisplay = allEligibilityStudents.slice(
+                    startIndex,
+                    startIndex + studentRowsPerPage
+                );
+
+                studentsToDisplay.forEach(student => {
+
+                    const row = document.createElement("tr");
+
+                    const eligibleJobs = Array.isArray(student.eligible_jobs)
+                        ? student.eligible_jobs.length
+                        : 0;
+
+                    const notEligibleJobs =
+                        Array.isArray(student.not_eligible_jobs)
+                            ? student.not_eligible_jobs.length
+                            : 0;
+
+                    const values = [
+                        student.student_name ?? "N/A",
+                        student.cgpa ?? "N/A",
+                        student.active_backlogs ?? 0,
+                        eligibleJobs,
+                        notEligibleJobs
+                    ];
+
+                    values.forEach(value => {
+
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+
+                    });
+
+                    studentBody.appendChild(row);
+
+                });
+
+            }
+
+            document.getElementById("studentPageInfo").textContent =
+                `Page ${studentCurrentPage} of ${totalPages}`;
+
+            document.getElementById("studentPrev").disabled =
+                studentCurrentPage <= 1;
+
+            document.getElementById("studentNext").disabled =
+                studentCurrentPage >= totalPages;
+        }
+
+
+        function changeStudentPage(direction) {
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(
+                    allEligibilityStudents.length / studentRowsPerPage
+                )
+            );
+
+            studentCurrentPage = Math.max(
+                1,
+                Math.min(studentCurrentPage + direction, totalPages)
+            );
+
+            renderStudentPage();
+        }
+
+
+        // ==========================================
+        // CHART CREATION
+        // ==========================================
+
+        function createDashboardCharts(data) {
+
+            if (typeof Chart === "undefined") {
+                console.error("Chart.js could not be loaded.");
+                return;
+            }
+
+            // Destroy previous chart instances safely
+if (window.applicationChart instanceof Chart) {
+    window.applicationChart.destroy();
+}
+
+if (window.dateWiseChart instanceof Chart) {
+    window.dateWiseChart.destroy();
+}
+
+if (window.monthlyChart instanceof Chart) {
+    window.monthlyChart.destroy();
+}
+
+
+            // --------------------------------------
+            // DATE-WISE APPLICATION TRENDS
+            // --------------------------------------
+
+            const dateWiseData = Array.isArray(
+                data.date_wise_applications
+            )
+                ? data.date_wise_applications
+                : [];
+
+            window.dateWiseChart = new Chart(
+                document.getElementById("dateWiseChart"),
+                {
+                    type: "line",
+
+                    data: {
+                        labels: dateWiseData.map(
+                            item => item.date
+                        ),
+
+                        datasets: [{
+                            label: "Total Applications",
+
+                            data: dateWiseData.map(
+                                item => item.total_applications
+                            ),
+
+                            borderColor: "#2563eb",
+                            backgroundColor: "rgba(37, 99, 235, 0.15)",
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Applications Received Per Day"
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+
+            // --------------------------------------
+            // MONTHLY APPLICATION ANALYTICS
+            // --------------------------------------
+
+            const monthlyData = Array.isArray(
+                data.monthly_applications
+            )
+                ? data.monthly_applications
+                : [];
+
+            window.monthlyChart = new Chart(
+                document.getElementById("monthlyChart"),
+                {
+                    type: "bar",
+
+                    data: {
+                        labels: monthlyData.map(
+                            item => item.month
+                        ),
+
+                        datasets: [{
+                            label: "Total Applications",
+
+                            data: monthlyData.map(
+                                item => item.total_applications
+                            ),
+
+                            backgroundColor: "#7c3aed",
+                            borderColor: "#6d28d9",
+                            borderWidth: 1
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Monthly Application Overview"
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+
+            // --------------------------------------
+            // APPLICATION STATUS DOUGHNUT
+            // --------------------------------------
+
+            window.applicationStatusChart = new Chart(
+                document.getElementById("applicationChart"),
+                {
+                    type: "doughnut",
+
+                    data: {
+                        labels: [
+                            "Shortlisted",
+                            "Rejected",
+                            "Applied"
+                        ],
+
+                        datasets: [{
+                            data: [
+                                data.shortlisted_applications ?? 0,
+                                data.rejected_applications ?? 0,
+                                data.applied_applications ?? 0
+                            ],
+
+                            backgroundColor: [
+                                "#16a34a",
+                                "#dc2626",
+                                "#64748b"
+                            ],
+
+                            borderWidth: 2
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Application Status Overview"
+                            }
+                        }
+                    }
+                }
+            );
+        }
+
+
+        // ==========================================
+        // LOAD ADMIN DASHBOARD
+        // ==========================================
+
+        async function loadDashboard() {
+
+            try {
+
+                const response = await fetch("/admin/dashboard", {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                // Admin session expired or unauthorized.
+
+                if (response.status === 401 || response.status === 403) {
+
+                    alert("Your admin session has expired. Please login again.");
+
+                    window.location.href = "/admin/login-page";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Unable to load dashboard statistics"
+                    );
+                }
+
+                const data = await response.json();
+
+
+                // ----------------------------------
+                // SUMMARY STATISTICS
+                // ----------------------------------
+
+                document.getElementById("total-students").textContent =
+                    data.total_students ?? 0;
+
+                document.getElementById("total-jobs").textContent =
+                    data.total_jobs ?? 0;
+
+                document.getElementById("active-jobs").textContent =
+                    data.active_jobs ?? 0;
+
+                document.getElementById("total-applications").textContent =
+                    data.total_applications ?? 0;
+
+                document.getElementById(
+                    "shortlisted-applications"
+                ).textContent = data.shortlisted_applications ?? 0;
+
+                document.getElementById(
+                    "rejected-applications"
+                ).textContent = data.rejected_applications ?? 0;
+
+                document.getElementById(
+                    "applied-applications"
+                ).textContent = data.applied_applications ?? 0;
+
+
+                // ----------------------------------
+                // STUDENT APPLICATION PERFORMANCE
+                // ----------------------------------
+
+                document.getElementById("students-applied").textContent =
+                    data.students_applied ?? 0;
+
+                document.getElementById(
+                    "students-shortlisted"
+                ).textContent = data.students_shortlisted ?? 0;
+
+                document.getElementById(
+                    "students-rejected"
+                ).textContent = data.students_rejected ?? 0;
+
+                document.getElementById(
+                    "students-not-applied"
+                ).textContent = data.students_not_applied ?? 0;
+
+                document.getElementById(
+                    "student-success-rate"
+                ).textContent =
+                    `${data.student_success_percentage ?? 0}%`;
+
+
+                // ----------------------------------
+                // COMPANY PERFORMANCE
+                // ----------------------------------
+
+                allCompanies = Array.isArray(data.company_performance)
+                    ? data.company_performance
+                    : [];
+
+                companyCurrentPage = 1;
+
+                renderCompanyPage();
+
+
+                // ----------------------------------
+                // JOB ANALYTICS
+                // ----------------------------------
+
+                allJobs = Array.isArray(data.job_analytics)
+                    ? data.job_analytics
+                    : [];
+
+                jobCurrentPage = 1;
+
+                renderJobPage();
+
+
+                // ----------------------------------
+                // STUDENT ELIGIBILITY
+                // ----------------------------------
+
+                allEligibilityStudents = Array.isArray(
+                    data.student_eligibility_details
+                )
+                    ? data.student_eligibility_details
+                    : [];
+
+                studentCurrentPage = 1;
+
+                renderStudentPage();
+
+
+                // ----------------------------------
+                // CREATE CHARTS
+                // ----------------------------------
+
+                createDashboardCharts(data);
+
+            } catch (error) {
+
+                console.error("Dashboard error:", error);
+
+                alert(
+                    "Unable to load dashboard data. Please refresh the page and try again."
+                );
+            }
+        }
+
+
+        // ==========================================
+        // ADMIN LOGOUT
+        // ==========================================
+
+        async function logoutAdmin() {
+
+            try {
+
+                const response = await fetch("/admin/logout", {
+                    method: "POST"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Logout failed");
+                }
+
+                window.location.href = "/admin/login-page";
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+                alert("Unable to logout. Please try again.");
+            }
+        }
+
+
+        // ==========================================
+        // INITIALIZE DASHBOARD
+        // ==========================================
+
+        loadDashboard();
+
+    </script>
+
+</body>
+</html>

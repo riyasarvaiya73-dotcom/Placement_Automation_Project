@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Application Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #263b55;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f1f1f1;
+        }
+
+        select {
+            padding: 7px;
+            border-radius: 5px;
+        }
+
+        .status-btn {
+            padding: 7px 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stat-card h3 {
+            color: #555;
+            font-size: 16px;
+        }
+
+        .stat-card h2 {
+            color: #2563eb;
+            font-size: 28px;
+        }
+
+        @media (max-width: 700px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            }
+                    .filter-container {
+                display: flex;
+                gap: 15px;
+                margin: 25px 0;
+            }
+
+            .filter-container input,
+            .filter-container select {
+                padding: 11px;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+                font-size: 14px;
+            }
+
+            .filter-container input {
+                width: 300px;
+            }
+
+            .filter-container select {
+                min-width: 160px;
+            }
+
+            @media (max-width: 600px) {
+                .filter-container {
+                    flex-direction: column;
+                }
+
+                .filter-container input {
+                    width: auto;
+                }
+            }
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.pagination-container button {
+    padding: 9px 18px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.pagination-container button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+#pageInfo {
+    font-weight: bold;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <h1>Application Management</h1>
+
+    <p>View and manage all student placement applications.</p>
+
+        <div class="stats-container">
+
+            <div class="stat-card">
+                <h3>Total Applications</h3>
+                <h2 id="totalApplications">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Applied</h3>
+                <h2 id="appliedCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Shortlisted</h3>
+                <h2 id="shortlistedCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected</h3>
+                <h2 id="rejectedCount">0</h2>
+            </div>
+
+       </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Application ID</th>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Applied At</th>
+                <th>Status</th>
+                <th>Update Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="applicationTable">
+        </tbody>
+                     <div class="filter-container">
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search student or company..."
+                            oninput="filterApplications()"
+                        >
+
+                        <select
+                            id="statusFilter"
+                            onchange="filterApplications()"
+                        >
+                            <option value="All">All Statuses</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+
+                        <select
+                            id="companyFilter"
+                            onchange="filterApplications()"
+                        >
+                            <option value="All">All Companies</option>
+                        </select>
+
+                    </div>
+
+
+
+
+    </table>
+
+        <div class="pagination-container">
+
+            <button id="prevBtn" onclick="previousPage()" disabled>
+                Previous
+            </button>
+
+            <span id="pageInfo">Page 1</span>
+
+            <button id="nextBtn" onclick="nextPage()">
+                Next
+            </button>
+
+        </div>
+
+
+    
+<script>
+
+
+// PAGINATION VARIABLES
+
+let allApplications = [];
+
+let currentPage = 1;
+
+const applicationsPerPage = 5;
+
+let totalApplications = 0;
+
+
+// LOAD ALL APPLICATIONS
+
+
+async function loadApplications() {
+
+    const search = document.getElementById("searchInput").value;
+    const status = document.getElementById("statusFilter").value;
+    const company = document.getElementById("companyFilter").value;
+
+    const skip = (currentPage - 1) * applicationsPerPage;
+
+    const params = new URLSearchParams({
+        skip: skip,
+        limit: applicationsPerPage,
+        search: search,
+        status: status,
+        company: company
+    });
+
+    const response = await fetch(`/admin/applications?${params}`);
+
+    if (!response.ok) {
+        alert("Failed to load applications.");
+        return;
+    }
+
+    const data = await response.json();
+
+    allApplications = data.applications;
+    totalApplications = data.total_applications;
+
+    // Update company dropdown while preserving selection
+    const companyFilter = document.getElementById("companyFilter");
+    const selectedCompany = company;
+
+    companyFilter.innerHTML =
+        '<option value="All">All Companies</option>';
+
+    data.companies.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        companyFilter.appendChild(option);
+    });
+
+    companyFilter.value = selectedCompany;
+
+    // Update global statistics
+    document.getElementById("totalApplications").textContent =
+        data.statistics.total;
+
+    document.getElementById("appliedCount").textContent =
+        data.statistics.applied;
+
+    document.getElementById("shortlistedCount").textContent =
+        data.statistics.shortlisted;
+
+    document.getElementById("rejectedCount").textContent =
+        data.statistics.rejected;
+
+    // Display current page applications
+    const table = document.getElementById("applicationTable");
+    table.innerHTML = "";
+
+
+if (allApplications.length === 0) {
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td colspan="8" style="text-align: center; padding: 25px;">
+            No records found
+        </td>
+    `;
+
+    table.appendChild(row);
+
+}
+
+
+    else {
+
+    allApplications.forEach(application => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${application.application_id}</td>
+            <td>${application.student_name}</td>
+            <td>${application.student_email}</td>
+            <td>${application.company}</td>
+            <td>${application.role}</td>
+            <td>${application.applied_at || "N/A"}</td>
+            <td>${application.status}</td>
+            <td>
+                <select id="status-${application.application_id}">
+                    <option value="Applied"
+                        ${application.status === "Applied" ? "selected" : ""}>
+                        Applied
+                    </option>
+
+                    <option value="Shortlisted"
+                        ${application.status === "Shortlisted" ? "selected" : ""}>
+                        Shortlisted
+                    </option>
+
+                    <option value="Rejected"
+                        ${application.status === "Rejected" ? "selected" : ""}>
+                        Rejected
+                    </option>
+                </select>
+
+                <button class="status-btn"
+                    onclick="updateApplicationStatus(${application.application_id})">
+                    Update
+                </button>
+            </td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+    renderPagination();
+}
+
+// UPDATE APPLICATION STATUS
+
+async function updateApplicationStatus(applicationId) {
+
+    const status = document.getElementById(
+        `status-${applicationId}`
+    ).value;
+
+    const confirmUpdate = confirm(
+        `Are you sure you want to change the status to ${status}?`
+    );
+
+    if (!confirmUpdate) {
+        return;
+    }
+
+    const response = await fetch(
+        `/admin/applications/${applicationId}/status?status=${encodeURIComponent(status)}`,
+        {
+            method: "PATCH"
+        }
+    );
+
+    const result = await response.json();
+
+    if (response.ok) {
+
+        alert(result.message);
+
+        loadApplications();
+
+    } else {
+
+        alert(result.detail || "Unable to update status");
+
+    }
+}
+
+
+// SEARCH AND FILTER APPLICATIONS
+
+
+
+function filterApplications() {
+    currentPage = 1;
+    loadApplications();
+}
+
+
+
+function renderPagination() {
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(totalApplications / applicationsPerPage)
+    );
+
+    // Update page information
+    document.getElementById("pageInfo").textContent =
+        `Page ${currentPage} of ${totalPages} (${totalApplications} records)`;
+
+    // Update button states
+    document.getElementById("prevBtn").disabled =
+        currentPage === 1;
+
+    document.getElementById("nextBtn").disabled =
+        currentPage >= totalPages;
+}
+
+
+
+function previousPage() {
+
+    if (currentPage > 1) {
+        currentPage--;
+        loadApplications();
+    }
+}
+
+function nextPage() {
+
+    const totalPages = Math.ceil(
+        totalApplications / applicationsPerPage
+    );
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        loadApplications();
+    }
+}
+
+
+
+// LOAD DATA WHEN PAGE OPENS
+
+loadApplications();
+
+</script>
+
+
+</body>
+</html>

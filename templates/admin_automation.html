@@ -1,0 +1,1012 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automation Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: #475569;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .scan-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .scan-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #scan-result {
+            margin-top: 18px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 13px;
+        }
+
+
+
+/* OCR Preview Modal */
+
+.ocr-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.ocr-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 750px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: ocrPopup 0.25s ease;
+}
+
+.ocr-modal-header {
+    background: #172554;
+    color: white;
+    padding: 24px;
+    border-radius: 16px 16px 0 0;
+}
+
+.ocr-modal-header h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+
+.ocr-modal-header p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.ocr-modal-body {
+    padding: 25px;
+}
+
+.ocr-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.ocr-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ocr-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.ocr-form-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #334155;
+}
+
+.ocr-form-group input,
+.ocr-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ocr-form-group input:focus,
+.ocr-form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.ocr-form-group textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.ocr-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 25px;
+    border-top: 1px solid #e2e8f0;
+}
+
+@keyframes ocrPopup {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+    .ocr-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ocr-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .ocr-modal-overlay {
+        padding: 10px;
+    }
+
+    .ocr-modal-body {
+        padding: 18px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h2>Automation Management</h2>
+
+        <a href="/admin/dashboard-page" class="back-btn">
+            Back to Dashboard
+        </a>
+    </header>
+
+    <main class="container">
+
+        <div class="page-title">
+            <h2>Placement Automation</h2>
+            <p>Manage job scanning and placement notice extraction.</p>
+        </div>
+
+        <section class="card">
+            <h3>Job Scanner</h3>
+            <p>
+                Scan placement sources and automatically identify new job opportunities.
+            </p>
+
+            <span class="status">Ready to scan</span>
+
+            <br><br>
+
+            <button class="scan-btn" id="scanButton" onclick="scanJobs()">
+                Start Job Scan
+            </button>
+
+            <div id="scan-result"></div>
+        </section>
+
+        
+        <section class="card">
+            <h3>OCR Placement Notice Extraction</h3>
+
+            <p>
+                Upload a placement notice PDF or image to extract job details automatically.
+            </p>
+
+            <div style="margin: 20px 0;">
+                <label for="noticeFile"><strong>Select Placement Notice:</strong></label>
+
+                <br><br>
+
+                <input
+                    type="file"
+                    id="noticeFile"
+                    accept=".pdf,.png,.jpg,.jpeg"
+                >
+            </div>
+
+            <button
+                class="scan-btn"
+                id="extractButton"
+                onclick="extractNotice()"
+            >
+                Upload & Extract
+            </button>
+
+            <div id="ocr-result" style="margin-top: 20px; line-height: 1.6;"></div>
+
+
+           
+<!-- OCR Preview Modal -->
+<div id="job-preview" class="ocr-modal-overlay">
+
+    <div class="ocr-modal-card">
+
+        <!-- Modal Header -->
+        <div class="ocr-modal-header">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center;">
+
+                <div>
+                    <h3>Review Placement Details</h3>
+                    <p>
+                        Verify and edit the extracted information
+                        before publishing this opportunity.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    onclick="cancelPreview()"
+                    style="background: transparent; color: white;
+                           border: none; font-size: 26px;
+                           cursor: pointer;"
+                    title="Close"
+                >
+                    &times;
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="ocr-modal-body">
+
+            <h4 style="margin-top: 0; color: #1e293b;">
+                Extracted Job Information
+            </h4>
+
+            <div id="preview-details" class="ocr-form-grid">
+
+                <div class="ocr-form-group">
+                    <label>Company *</label>
+                    <input type="text" id="ocr-company" required>
+                </div>
+
+                <div class="ocr-form-group">
+                    <label>Role *</label>
+                    <input type="text" id="ocr-role" required>
+                </div>
+
+                <div class="ocr-form-group">
+                    <label>Package *</label>
+                    <input type="text" id="ocr-package" required>
+                </div>
+
+                <div class="ocr-form-group">
+                    <label>Location *</label>
+                    <input type="text" id="ocr-location" required>
+                </div>
+
+                <div class="ocr-form-group full-width">
+                    <label>Required Skills *</label>
+                    <textarea
+                        id="ocr-skills"
+                        required
+                        placeholder="Example: Python, FastAPI, SQL, Git"
+                    ></textarea>
+                </div>
+
+                <div class="ocr-form-group">
+                    <label>Minimum CGPA (Optional)</label>
+                    <input
+                        type="number"
+                        id="ocr-cgpa"
+                        min="0"
+                        max="10"
+                        step="0.01"
+                    >
+                </div>
+
+                <div class="ocr-form-group">
+                    <label>Maximum Active Backlogs (Optional)</label>
+                    <input
+                        type="number"
+                        id="ocr-backlogs"
+                        min="0"
+                        step="1"
+                    >
+                </div>
+
+                <div class="ocr-form-group">
+                    <label>Minimum Aggregate Percentage (Optional)</label>
+                    <input
+                        type="number"
+                        id="ocr-percentage"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                    >
+                </div>
+
+            </div>
+
+            <p style="color: #64748b; font-size: 13px;
+                      margin-top: 20px;">
+                * Required fields. Please verify all extracted
+                information before saving.
+            </p>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="ocr-modal-footer">
+
+            <button
+                type="button"
+                onclick="cancelPreview()"
+                style="background: #64748b; color: white;
+                       border: none; padding: 11px 20px;
+                       border-radius: 8px; cursor: pointer;"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="scan-btn"
+                id="confirmSaveButton"
+                onclick="confirmSaveJob()"
+            >
+                Confirm & Save Job
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+        </section>
+
+
+        
+        <section class="card">
+
+            <h3>Automation Activity</h3>
+
+            <p>
+                View job scanning activity and placement notice extraction results.
+            </p>
+
+            <button
+                class="scan-btn"
+                id="refreshActivityButton"
+                onclick="loadAutomationLogs()"
+            >
+                Refresh Activity
+            </button>
+
+            <div id="activity-result"
+                style="margin-top: 15px; line-height: 1.6;">
+            </div>
+
+            <div style="overflow-x: auto; margin-top: 20px;">
+
+                <table style="width: 100%; border-collapse: collapse;">
+
+                    <thead>
+                        <tr style="background: #f1f5f9; text-align: left;">
+
+                            <th style="padding: 12px;">Activity</th>
+
+                            <th style="padding: 12px;">Message</th>
+
+                            <th style="padding: 12px;">Status</th>
+
+                            <th style="padding: 12px;">Date & Time</th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody id="activityTableBody">
+
+                        <tr>
+                            <td colspan="4" style="padding: 15px; text-align: center;">
+                                Click Refresh Activity to load records.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        <div style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        ">
+
+            <button
+                id="previousActivityButton"
+                class="scan-btn"
+                onclick="changeActivityPage(-1)"
+                disabled
+            >
+                Previous
+            </button>
+
+            <span id="activityPageInfo">
+                Page 1
+            </span>
+
+            <button
+                id="nextActivityButton"
+                class="scan-btn"
+                onclick="changeActivityPage(1)"
+                disabled
+            >
+                Next
+            </button>
+
+        </div>
+
+
+        </section>
+
+    </main>
+
+    <script>
+
+        let currentActivityPage = 0;
+        const activityPageSize = 20;
+        let totalActivityPages = 1;
+        async function scanJobs() {
+
+            const button = document.getElementById("scanButton");
+            const result = document.getElementById("scan-result");
+
+            button.disabled = true;
+            button.innerText = "Scanning...";
+            result.innerText = "Job scanning is in progress. Please wait...";
+
+            try {
+
+                const response = await fetch("/scan-jobs");
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Job scanning failed.");
+                }
+
+                result.innerText =
+                    "Scanning completed successfully!\n\n" +
+                    "Total Jobs Extracted: " + data.total_extracted + "\n" +
+                    "New Jobs Saved: " + data.saved + "\n" +
+                    "Duplicate Jobs Skipped: " + data.skipped;
+
+            } catch (error) {
+
+                result.innerText = "Error: " + error.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.innerText = "Start Job Scan";
+
+            }
+        }
+
+
+
+
+async function extractNotice() {
+
+    const fileInput = document.getElementById("noticeFile");
+    const button = document.getElementById("extractButton");
+    const result = document.getElementById("ocr-result");
+    const preview = document.getElementById("job-preview");
+
+    const file = fileInput.files[0];
+
+    if (!file) {
+        result.innerText = "Please select a placement notice first.";
+        return;
+    }
+
+    preview.style.display = "none";
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("save", "false");
+
+    button.disabled = true;
+    button.innerText = "Extracting...";
+    result.innerText = "Extracting job details. Please wait...";
+
+    try {
+
+        const response = await fetch("/extract-placement-notice", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "OCR extraction failed.");
+        }
+
+        const job = data.job_details;
+
+        // Fill editable preview fields
+        document.getElementById("ocr-company").value =
+            job.company || "";
+
+        document.getElementById("ocr-role").value =
+            job.role || "";
+
+        document.getElementById("ocr-package").value =
+            job.package || "";
+
+        document.getElementById("ocr-location").value =
+            job.location || "";
+
+        document.getElementById("ocr-skills").value =
+            job.skills || "";
+
+        document.getElementById("ocr-cgpa").value =
+            job.required_cgpa ?? "";
+
+        document.getElementById("ocr-backlogs").value =
+            job.max_active_backlogs ?? "";
+
+        document.getElementById("ocr-percentage").value =
+            job.eligibility_percentage ?? "";
+
+        result.innerText =
+            "Extraction completed! Review and correct the details before saving.";
+
+        result.style.background = "#dcfce7";
+        result.style.color = "#166534";
+        result.style.padding = "15px";
+        result.style.borderRadius = "8px";
+
+        preview.style.display = "flex";
+
+    } catch (error) {
+
+        result.innerText = "Error: " + error.message;
+        result.style.background = "#fee2e2";
+        result.style.color = "#991b1b";
+        result.style.padding = "15px";
+        result.style.borderRadius = "8px";
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Upload & Extract";
+    }
+}
+
+
+
+
+async function confirmSaveJob() {
+
+    const button = document.getElementById("confirmSaveButton");
+    const result = document.getElementById("ocr-result");
+    const preview = document.getElementById("job-preview");
+
+    // Read admin-reviewed values
+    const fields = {
+        company: document.getElementById("ocr-company").value.trim(),
+        role: document.getElementById("ocr-role").value.trim(),
+        package: document.getElementById("ocr-package").value.trim(),
+        location: document.getElementById("ocr-location").value.trim(),
+        skills: document.getElementById("ocr-skills").value.trim(),
+        required_cgpa: document.getElementById("ocr-cgpa").value.trim(),
+        max_active_backlogs: document.getElementById("ocr-backlogs").value.trim(),
+        eligibility_percentage: document.getElementById("ocr-percentage").value.trim()
+    };
+
+    // Check required fields
+    const requiredFields = [
+        ["Company", fields.company],
+        ["Role", fields.role],
+        ["Package", fields.package],
+        ["Location", fields.location],
+        ["Skills", fields.skills]
+    ];
+
+    const missingFields = requiredFields
+        .filter(([label, value]) => !value)
+        .map(([label]) => label);
+
+    if (missingFields.length > 0) {
+
+        result.innerText =
+            "Please fill in these required fields:\n" +
+            missingFields.join(", ");
+
+        result.style.background = "#fee2e2";
+        result.style.color = "#991b1b";
+        result.style.padding = "15px";
+        result.style.borderRadius = "8px";
+
+        return;
+    }
+
+    // Validate numeric values
+    const cgpa = fields.required_cgpa;
+    const backlogs = fields.max_active_backlogs;
+    const percentage = fields.eligibility_percentage;
+
+    if (
+        cgpa !== "" &&
+        (!Number.isFinite(Number(cgpa)) ||
+            Number(cgpa) < 0 || Number(cgpa) > 10)
+    ) {
+        result.innerText = "CGPA must be between 0 and 10.";
+        return;
+    }
+
+    if (
+        backlogs !== "" &&
+        (!Number.isInteger(Number(backlogs)) ||
+            Number(backlogs) < 0)
+    ) {
+        result.innerText = "Backlogs must be a non-negative whole number.";
+        return;
+    }
+
+    if (
+        percentage !== "" &&
+        (!Number.isFinite(Number(percentage)) ||
+            Number(percentage) < 0 || Number(percentage) > 100)
+    ) {
+        result.innerText =
+            "Eligibility percentage must be between 0 and 100.";
+        return;
+    }
+
+    // Send reviewed fields directly to backend
+    const formData = new FormData();
+
+    formData.append("save", "true");
+
+    formData.append("company", fields.company);
+    formData.append("role", fields.role);
+    formData.append("package", fields.package);
+    formData.append("location", fields.location);
+    formData.append("skills", fields.skills);
+
+    // Send optional values only when provided
+    if (cgpa !== "") {
+        formData.append("required_cgpa", cgpa);
+    }
+
+    if (backlogs !== "") {
+        formData.append("max_active_backlogs", backlogs);
+    }
+
+    if (percentage !== "") {
+        formData.append("eligibility_percentage", percentage);
+    }
+
+    button.disabled = true;
+    button.innerText = "Saving...";
+
+    try {
+
+        const response = await fetch("/extract-placement-notice", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Failed to save placement job."
+            );
+        }
+
+        if (data.saved === true) {
+
+            result.innerText =
+                "SUCCESS!\n\n" +
+                "Placement job added successfully.\n" +
+                "Job ID: " + data.job_id + "\n" +
+                "Notifications Sent: " +
+                (data.notifications_created ?? 0);
+
+            result.style.background = "#dcfce7";
+            result.style.color = "#166534";
+
+            preview.style.display = "none";
+            document.getElementById("noticeFile").value = "";
+
+        } else if (
+            data.saved === false &&
+            data.message?.toLowerCase().includes("already exists")
+        ) {
+
+            result.innerText =
+                "DUPLICATE JOB DETECTED\n\n" +
+                "This placement job already exists.\n" +
+                "Existing Job ID: " + data.job_id;
+
+            result.style.background = "#fef3c7";
+            result.style.color = "#92400e";
+
+            preview.style.display = "none";
+
+        } else {
+
+            result.innerText =
+                data.message || "Job could not be saved.";
+
+            result.style.background = "#fee2e2";
+            result.style.color = "#991b1b";
+        }
+
+        result.style.padding = "15px";
+        result.style.borderRadius = "8px";
+
+    } catch (error) {
+
+        result.innerText = "Error: " + error.message;
+        result.style.background = "#fee2e2";
+        result.style.color = "#991b1b";
+        result.style.padding = "15px";
+        result.style.borderRadius = "8px";
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Confirm & Save Job";
+    }
+}
+
+
+
+function cancelPreview() {
+
+    const preview = document.getElementById("job-preview");
+    const fileInput = document.getElementById("noticeFile");
+    const result = document.getElementById("ocr-result");
+
+    // Close popup
+    preview.style.display = "none";
+
+    // Clear uploaded file
+    fileInput.value = "";
+
+    // Clear input values without deleting HTML elements
+    const fieldIds = [
+        "ocr-company",
+        "ocr-role",
+        "ocr-package",
+        "ocr-location",
+        "ocr-skills",
+        "ocr-cgpa",
+        "ocr-backlogs",
+        "ocr-percentage"
+    ];
+
+    fieldIds.forEach(id => {
+        document.getElementById(id).value = "";
+    });
+
+    result.innerText =
+        "Preview cancelled. No job was saved.";
+
+    result.style.background = "#f1f5f9";
+    result.style.color = "#475569";
+    result.style.padding = "15px";
+    result.style.borderRadius = "8px";
+}
+
+
+async function loadAutomationLogs() {
+
+    const button = document.getElementById("refreshActivityButton");
+    const tableBody = document.getElementById("activityTableBody");
+    const result = document.getElementById("activity-result");
+
+    button.disabled = true;
+    button.innerText = "Loading...";
+
+    try {
+
+        const skip = currentActivityPage * activityPageSize;
+
+        const response = await fetch(
+            `/automation-logs?skip=${skip}&limit=${activityPageSize}`
+        );
+
+        const data = await response.json();
+
+        totalActivityPages = Math.max(
+            1,
+            Math.ceil(data.total / activityPageSize)
+        );
+
+        document.getElementById("activityPageInfo").innerText =
+            `Page ${currentActivityPage + 1} of ${totalActivityPages}`;
+
+        document.getElementById("previousActivityButton").disabled =
+            currentActivityPage === 0;
+
+        document.getElementById("nextActivityButton").disabled =
+            currentActivityPage >= totalActivityPages - 1;
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Failed to load activity logs.");
+        }
+
+        tableBody.innerHTML = "";
+
+        if (data.logs.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="padding: 15px; text-align: center;">
+                        No automation activity found.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            data.logs.forEach(log => {
+
+                const row = document.createElement("tr");
+
+                row.style.borderBottom = "1px solid #e2e8f0";
+
+                const activityCell = document.createElement("td");
+                activityCell.textContent = log.activity_type;
+
+                const messageCell = document.createElement("td");
+                messageCell.textContent = log.message;
+
+                const statusCell = document.createElement("td");
+                statusCell.textContent = log.status;
+
+                const dateCell = document.createElement("td");
+
+                dateCell.textContent = log.created_at
+                    ? new Date(log.created_at).toLocaleString()
+                    : "Not available";
+
+                [activityCell, messageCell, statusCell, dateCell]
+                    .forEach(cell => {
+                        cell.style.padding = "12px";
+                        row.appendChild(cell);
+                    });
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+        result.innerText =
+            "Total activities recorded: " + data.total;
+
+        result.style.color = "#166534";
+
+    } catch (error) {
+
+        result.innerText = "Error: " + error.message;
+        result.style.color = "#991b1b";
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Refresh Activity";
+
+    }
+}
+
+
+function changeActivityPage(direction) {
+
+    const newPage = currentActivityPage + direction;
+
+    if (newPage < 0 || newPage >= totalActivityPages) {
+        return;
+    }
+
+    currentActivityPage = newPage;
+
+    loadAutomationLogs();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    loadAutomationLogs();
+});
+
+    </script>
+
+</body>
+</html>
