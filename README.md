@@ -182,8 +182,7 @@ Placement_Automation_Project/
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
-```
+git clone https://github.com/riyasarvaiya73-dotcom/Placement_Automation_Project.git```
 
 ### 2. Navigate to the Project Directory
 
