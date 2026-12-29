@@ -263,7 +263,7 @@ The application can be containerized and executed using Docker and Docker Compos
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/riyasarvaiya73-dotcom/Placement_Automation_Project.git
 cd Placement_Automation_Project
 ```
 
