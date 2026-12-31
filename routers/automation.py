@@ -32,6 +32,8 @@ from JOB_EXTRACTOR import (
 
 from utils import calculate_skill_match
 
+from routers.admin import get_current_admin
+
 
 # Tesseract configuration
 #pytesseract.pytesseract.tesseract_cmd = (
@@ -63,7 +65,8 @@ def add_automation_log(db, activity_type, message, status):
 # --------------------------------------------------
 
 @router.get("/scan-jobs")
-async def scan_jobs(db: Session = Depends(get_db)):
+async def scan_jobs(db: Session = Depends(get_db),
+                    admin: Student = Depends(get_current_admin)):
 
     try:
         jobs = await track_placement_jobs()
@@ -159,7 +162,8 @@ async def extract_placement_notice(
     max_active_backlogs: int | None = Form(None),
     eligibility_percentage: float | None = Form(None),
 
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin: Student = Depends(get_current_admin)
 ):
 
     temp_path = None
@@ -482,7 +486,8 @@ async def extract_placement_notice(
 def get_automation_logs(
     skip: int = 0,
     limit: int = 20,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin: Student = Depends(get_current_admin)
 ):
 
     logs = (
