@@ -202,7 +202,6 @@ app.include_router(auth.router)
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv(
-        "SESSION_SECRET_KEY",
-        "development-only-change-this-secret"
+        "SESSION_SECRET_KEY"
     )
 )
